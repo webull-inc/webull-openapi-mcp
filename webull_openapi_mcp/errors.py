@@ -114,7 +114,7 @@ MARKET_DATA_TOOLS = frozenset({
 MARKET_DATA_SUBSCRIPTION_HINTS: dict[str, str] = {
     "au": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webull.com.au/quote\n"
+        "Subscribe at: https://www.webullapp.com.au/center/mall?targetTab=2\n"
         "Guide: https://developer.webull.com.au/apis/docs/market-data-api/subscribe-quotes"
     ),
     "br": (
