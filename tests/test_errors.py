@@ -14,9 +14,9 @@ from webull_openapi_mcp.errors import (
 
 _QUANTITY_POSITIVE_MSG = "quantity must be positive"
 _NO_ACCESS_MSG = "no access"
-_US_QUOTE_URL = "webullapp.com/quote"
-_HK_QUOTE_URL = "webullapp.hk/quote"
-_JP_QUOTE_URL = "webull.co.jp/pricing"
+_US_QUOTE_URL = "webullapp.com/center/mall?targetTab=2"
+_HK_QUOTE_URL = "webullapp.hk/center/mall?targetTab=2"
+_JP_QUOTE_URL = "webullapp.co.jp/center/mall?targetTab=2"
 # ---------------------------------------------------------------------------
 # ConfigError
 # ---------------------------------------------------------------------------
