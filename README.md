@@ -140,7 +140,7 @@ Here are some prompts you can use with your AI assistant:
    - ZA: [webullapp.co.za/quote](https://www.webullapp.co.za/quote) | [Guide](https://developer.webull.co.za/apis/docs/market-data-api/subscribe-quotes)
    - MX: [webull.com.mx/quote](https://www.webull.com.mx/quote) | [Guide](https://developer.webull.com.mx/apis/docs/market-data-api/subscribe-quotes)
    - BR: [webull.com.br/quote](https://www.webull.com.br/quote) | [Guide](https://developer.webull.com.br/apis/docs/market-data-api/subscribe-quotes)
-   - AU: [webull.com.au/quote](https://www.webull.com.au/quote) | [Guide](https://developer.webull.com.au/apis/docs/market-data-api/subscribe-quotes)
+   - AU: [webullapp.com.au/center/mall](https://www.webullapp.com.au/center/mall?targetTab=2) | [Guide](https://developer.webull.com.au/apis/docs/market-data-api/subscribe-quotes)
 4. **Python 3.10+**
 5. **uv** (recommended) — [Install guide](https://docs.astral.sh/uv/getting-started/installation/)
 
@@ -478,7 +478,7 @@ Subscribe to quotes:
 - ZA: [webullapp.co.za/quote](https://www.webullapp.co.za/quote) | [Guide](https://developer.webull.co.za/apis/docs/market-data-api/subscribe-quotes)
 - MX: [webull.com.mx/quote](https://www.webull.com.mx/quote) | [Guide](https://developer.webull.com.mx/apis/docs/market-data-api/subscribe-quotes)
 - BR: [webull.com.br/quote](https://www.webull.com.br/quote) | [Guide](https://developer.webull.com.br/apis/docs/market-data-api/subscribe-quotes)
-- AU: [webull.com.au/quote](https://www.webull.com.au/quote) | [Guide](https://developer.webull.com.au/apis/docs/market-data-api/subscribe-quotes)
+- AU: [webullapp.com.au/center/mall](https://www.webullapp.com.au/center/mall?targetTab=2) | [Guide](https://developer.webull.com.au/apis/docs/market-data-api/subscribe-quotes)
 
 ### Token Expired
 
