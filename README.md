@@ -131,15 +131,17 @@ Here are some prompts you can use with your AI assistant:
    - AU: [developer.webull.com.au](https://developer.webull.com.au/apis/home)
 2. **API Credentials** — Obtain your `App Key` and `App Secret`
 3. **Market Data Subscription** — Subscribe to quotes for market data access:
-   - US: [webullapp.com/quote](https://www.webullapp.com/quote) | [Guide](https://developer.webull.com/apis/docs/market-data-api/subscribe-quotes)
-   - HK: [webullapp.hk/quote](https://www.webullapp.hk/quote) | [Guide](https://developer.webull.hk/apis/docs/market-data-api/subscribe-quotes)
-   - JP: [webull.co.jp/pricing](https://www.webull.co.jp/pricing) | [Guide](https://developer.webull.co.jp/api-doc/market-data/subscribe-quotes/)
-   - SG: [webull.com.sg/quote](https://www.webull.com.sg/quote) | [Guide](https://developer.webull.com.sg/apis/docs/market-data-api/subscribe-quotes)
-   - MY: [webull.com.my/quote](https://www.webull.com.my/quote) | [Guide](https://developer.webull.com.my/apis/docs/market-data-api/subscribe-quotes)
-   - UK: [webull-uk.com/quote](https://www.webull-uk.com/quote) | [Guide](https://developer.webull-uk.com/apis/docs/market-data-api/subscribe-quotes)
-   - ZA: [webullapp.co.za/quote](https://www.webullapp.co.za/quote) | [Guide](https://developer.webull.co.za/apis/docs/market-data-api/subscribe-quotes)
-   - MX: [webull.com.mx/quote](https://www.webull.com.mx/quote) | [Guide](https://developer.webull.com.mx/apis/docs/market-data-api/subscribe-quotes)
-   - BR: [webull.com.br/quote](https://www.webull.com.br/quote) | [Guide](https://developer.webull.com.br/apis/docs/market-data-api/subscribe-quotes)
+   - US: [webullapp.com/center/mall](https://www.webullapp.com/center/mall?targetTab=2) | [Guide](https://developer.webull.com/apis/docs/market-data-api/subscribe-quotes)
+   - HK: [webullapp.hk/center/mall](https://www.webullapp.hk/center/mall?targetTab=2) | [Guide](https://developer.webull.hk/apis/docs/market-data-api/subscribe-quotes)
+   - JP: [webullapp.co.jp/center/mall](https://www.webullapp.co.jp/center/mall?targetTab=2) | [Guide](https://developer.webull.co.jp/api-doc/market-data/subscribe-quotes/)
+   - SG: [webullapp.com.sg/center/mall](https://www.webullapp.com.sg/center/mall?targetTab=2) | [Guide](https://developer.webull.com.sg/apis/docs/market-data-api/subscribe-quotes)
+   - MY: [webullapp.com.my/center/mall](https://www.webullapp.com.my/center/mall?targetTab=2) | [Guide](https://developer.webull.com.my/apis/docs/market-data-api/subscribe-quotes)
+   - UK: [webullapp.co.uk/center/mall](https://www.webullapp.co.uk/center/mall?targetTab=2) | [Guide](https://developer.webull-uk.com/apis/docs/market-data-api/subscribe-quotes)
+   - TH: [webull.co.th/center/mall](https://www.webull.co.th/center/mall) | [Guide](https://developer.webull.co.th/apis/docs/market-data-api/subscribe-quotes)
+   - EU: [webullapp.eu/center/mall](https://www.webullapp.eu/center/mall?targetTab=2) | [Guide](https://developer.webull.eu/apis/docs/market-data-api/subscribe-quotes)
+   - ZA: [webullapp.co.za/center/mall](https://www.webullapp.co.za/center/mall?targetTab=2) | [Guide](https://developer.webull.co.za/apis/docs/market-data-api/subscribe-quotes)
+   - MX: [webullapp.com.mx/center/mall](https://www.webullapp.com.mx/center/mall?targetTab=2) | [Guide](https://developer.webull.com.mx/apis/docs/market-data-api/subscribe-quotes)
+   - BR: [webullapp.com.br/center/mall](https://www.webullapp.com.br/center/mall?targetTab=2) | [Guide](https://developer.webull.com.br/apis/docs/market-data-api/subscribe-quotes)
    - AU: [webullapp.com.au/center/mall](https://www.webullapp.com.au/center/mall?targetTab=2) | [Guide](https://developer.webull.com.au/apis/docs/market-data-api/subscribe-quotes)
 4. **Python 3.10+**
 5. **uv** (recommended) — [Install guide](https://docs.astral.sh/uv/getting-started/installation/)
@@ -469,15 +471,17 @@ uvx webull-openapi-mcp auth
 ### Market Data 401/403
 
 Subscribe to quotes:
-- US: [webullapp.com/quote](https://www.webullapp.com/quote) | [Guide](https://developer.webull.com/apis/docs/market-data-api/subscribe-quotes)
-- HK: [webullapp.hk/quote](https://www.webullapp.hk/quote) | [Guide](https://developer.webull.hk/apis/docs/market-data-api/subscribe-quotes)
-- JP: [webull.co.jp/pricing](https://www.webull.co.jp/pricing) | [Guide](https://developer.webull.co.jp/api-doc/market-data/subscribe-quotes/)
-- SG: [webull.com.sg/quote](https://www.webull.com.sg/quote) | [Guide](https://developer.webull.com.sg/apis/docs/market-data-api/subscribe-quotes)
-- MY: [webull.com.my/quote](https://www.webull.com.my/quote) | [Guide](https://developer.webull.com.my/apis/docs/market-data-api/subscribe-quotes)
-- UK: [webull-uk.com/quote](https://www.webull-uk.com/quote) | [Guide](https://developer.webull-uk.com/apis/docs/market-data-api/subscribe-quotes)
-- ZA: [webullapp.co.za/quote](https://www.webullapp.co.za/quote) | [Guide](https://developer.webull.co.za/apis/docs/market-data-api/subscribe-quotes)
-- MX: [webull.com.mx/quote](https://www.webull.com.mx/quote) | [Guide](https://developer.webull.com.mx/apis/docs/market-data-api/subscribe-quotes)
-- BR: [webull.com.br/quote](https://www.webull.com.br/quote) | [Guide](https://developer.webull.com.br/apis/docs/market-data-api/subscribe-quotes)
+- US: [webullapp.com/center/mall](https://www.webullapp.com/center/mall?targetTab=2) | [Guide](https://developer.webull.com/apis/docs/market-data-api/subscribe-quotes)
+- HK: [webullapp.hk/center/mall](https://www.webullapp.hk/center/mall?targetTab=2) | [Guide](https://developer.webull.hk/apis/docs/market-data-api/subscribe-quotes)
+- JP: [webullapp.co.jp/center/mall](https://www.webullapp.co.jp/center/mall?targetTab=2) | [Guide](https://developer.webull.co.jp/api-doc/market-data/subscribe-quotes/)
+- SG: [webullapp.com.sg/center/mall](https://www.webullapp.com.sg/center/mall?targetTab=2) | [Guide](https://developer.webull.com.sg/apis/docs/market-data-api/subscribe-quotes)
+- MY: [webullapp.com.my/center/mall](https://www.webullapp.com.my/center/mall?targetTab=2) | [Guide](https://developer.webull.com.my/apis/docs/market-data-api/subscribe-quotes)
+- UK: [webullapp.co.uk/center/mall](https://www.webullapp.co.uk/center/mall?targetTab=2) | [Guide](https://developer.webull-uk.com/apis/docs/market-data-api/subscribe-quotes)
+- TH: [webull.co.th/center/mall](https://www.webull.co.th/center/mall) | [Guide](https://developer.webull.co.th/apis/docs/market-data-api/subscribe-quotes)
+- EU: [webullapp.eu/center/mall](https://www.webullapp.eu/center/mall?targetTab=2) | [Guide](https://developer.webull.eu/apis/docs/market-data-api/subscribe-quotes)
+- ZA: [webullapp.co.za/center/mall](https://www.webullapp.co.za/center/mall?targetTab=2) | [Guide](https://developer.webull.co.za/apis/docs/market-data-api/subscribe-quotes)
+- MX: [webullapp.com.mx/center/mall](https://www.webullapp.com.mx/center/mall?targetTab=2) | [Guide](https://developer.webull.com.mx/apis/docs/market-data-api/subscribe-quotes)
+- BR: [webullapp.com.br/center/mall](https://www.webullapp.com.br/center/mall?targetTab=2) | [Guide](https://developer.webull.com.br/apis/docs/market-data-api/subscribe-quotes)
 - AU: [webullapp.com.au/center/mall](https://www.webullapp.com.au/center/mall?targetTab=2) | [Guide](https://developer.webull.com.au/apis/docs/market-data-api/subscribe-quotes)
 
 ### Token Expired

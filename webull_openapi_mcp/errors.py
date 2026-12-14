@@ -119,48 +119,58 @@ MARKET_DATA_SUBSCRIPTION_HINTS: dict[str, str] = {
     ),
     "br": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webull.com.br/quote\n"
+        "Subscribe at: https://www.webullapp.com.br/center/mall?targetTab=2\n"
         "Guide: https://developer.webull.com.br/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "eu": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.eu/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.eu/apis/docs/market-data-api/subscribe-quotes"
     ),
     "hk": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webullapp.hk/quote\n"
+        "Subscribe at: https://www.webullapp.hk/center/mall?targetTab=2\n"
         "Guide: https://developer.webull.hk/apis/docs/market-data-api/subscribe-quotes"
     ),
     "jp": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webull.co.jp/pricing\n"
+        "Subscribe at: https://www.webullapp.co.jp/center/mall?targetTab=2\n"
         "Guide: https://developer.webull.co.jp/api-doc/market-data/subscribe-quotes/"
     ),
     "mx": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webull.com.mx/quote\n"
+        "Subscribe at: https://www.webullapp.com.mx/center/mall?targetTab=2\n"
         "Guide: https://developer.webull.com.mx/apis/docs/market-data-api/subscribe-quotes"
     ),
     "my": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webull.com.my/quote\n"
+        "Subscribe at: https://www.webullapp.com.my/center/mall?targetTab=2\n"
         "Guide: https://developer.webull.com.my/apis/docs/market-data-api/subscribe-quotes"
     ),
     "sg": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webull.com.sg/quote\n"
+        "Subscribe at: https://www.webullapp.com.sg/center/mall?targetTab=2\n"
         "Guide: https://developer.webull.com.sg/apis/docs/market-data-api/subscribe-quotes"
     ),
     "th": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webull.co.th/quote\n"
+        "Subscribe at: https://www.webull.co.th/center/mall\n"
         "Guide: https://developer.webull.co.th/apis/docs/market-data-api/subscribe-quotes"
     ),
     "uk": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webull-uk.com/quote\n"
+        "Subscribe at: https://www.webullapp.co.uk/center/mall?targetTab=2\n"
         "Guide: https://developer.webull-uk.com/apis/docs/market-data-api/subscribe-quotes"
     ),
     "us": (
         "Market data requires quotes subscription.\n"
-        "Subscribe at: https://www.webullapp.com/quote\n"
+        "Subscribe at: https://www.webullapp.com/center/mall?targetTab=2\n"
         "Guide: https://developer.webull.com/apis/docs/market-data-api/subscribe-quotes"
+    ),
+    "za": (
+        "Market data requires quotes subscription.\n"
+        "Subscribe at: https://www.webullapp.co.za/center/mall?targetTab=2\n"
+        "Guide: https://developer.webull.co.za/apis/docs/market-data-api/subscribe-quotes"
     ),
 }
 
