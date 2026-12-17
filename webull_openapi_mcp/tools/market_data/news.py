@@ -8,7 +8,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional
 
-from webull_openapi_mcp.errors import handle_sdk_exception
+from webull_openapi_mcp.errors import ValidationError, handle_sdk_exception
+from webull_openapi_mcp.guards import (
+    validate_date_range,
+)
 from webull_openapi_mcp.formatters import (
     extract_response_data,
     format_news_detail,
@@ -52,10 +55,15 @@ def register_news_tools(
             keyword: Search keyword, max 100 characters.
             start_date: Start date in yyyy-MM-dd format. Defaults to 7 days ago.
             end_date: End date in yyyy-MM-dd format. Defaults to today.
+                Must not be earlier than start_date.
             pagination_key: Pagination key from the previous page response;
                 not returned on the last page.
         """
         audit.log_tool_call("search_news", {"keyword": keyword})
+        try:
+            validate_date_range(start_date or None, end_date or None)
+        except ValidationError as e:
+            return f"Validation error: {e.message}"
         try:
             data = extract_response_data(
                 sdk.data.news.get_news_search(keyword, start_date, end_date, pagination_key)

@@ -32,8 +32,7 @@ def _build_mcp() -> tuple[FastMCP, MagicMock]:
     audit = MagicMock()
     config = _config()
     register_fundamental_tools(mcp, sdk, audit, config)
-    # register_extended_* also registers the US-only insight tools because
-    # config.region_id is "us".
+    # register_extended_* also registers the market insight tools (all regions).
     register_extended_fundamental_tools(mcp, sdk, audit, config)
     register_news_tools(mcp, sdk, audit, config)
     register_financial_tools(mcp, sdk, audit, config)
@@ -364,3 +363,38 @@ def test_stock_news_invokes_sdk_with_us_category():
     assert kwargs["category"] == "US_STOCK"
     assert kwargs["sentiment"] == "POSITIVE"
     assert "Stock News List" in text
+
+
+# ---------------------------------------------------------------------------
+# API-2614: market insight and news tools are available in all regions
+# ---------------------------------------------------------------------------
+
+INSIGHT_AND_NEWS_TOOLS = [
+    "get_insider_holdings",
+    "get_insider_transactions",
+    "get_institution_holding_changes",
+    "get_institution_holdings",
+    "get_institution_identifier",
+    "get_macroeconomic_calendar",
+    "get_market_sentiment",
+    "get_stock_unusual_activities",
+    "get_news_detail",
+    "get_stock_news",
+    "search_news",
+]
+
+
+@pytest.mark.parametrize(
+    "region", ["us", "hk", "jp", "sg", "th", "my", "uk", "mx", "br", "za", "au"]
+)
+def test_insight_and_news_tools_registered_in_all_regions(region):
+    from webull_openapi_mcp.formatters import set_disclaimer_region
+
+    try:
+        names = _build_server_tools(region)
+    finally:
+        # build_server switches the module-level disclaimer; restore the default
+        # so later tests that compare against the imported DISCLAIMER still pass.
+        set_disclaimer_region("us")
+    missing = [t for t in INSIGHT_AND_NEWS_TOOLS if t not in names]
+    assert not missing, f"{region} missing: {missing}"

@@ -137,6 +137,45 @@ def validate_iso_date(value: str | None, field: str) -> None:
         raise ValidationError(f"{field} must use YYYY-MM-DD format", field=field)
 
 
+def validate_non_blank(value: object, field: str) -> None:
+    """Validate that a required string parameter is present and not blank."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValidationError(f"{field} must not be empty", field=field)
+def validate_int_range(value: object, field: str, minimum: int, maximum: int) -> None:
+    """Validate an integer within [minimum, maximum] (booleans and floats rejected)."""
+    message = f"{field} must be between {minimum} and {maximum}"
+    if isinstance(value, bool) or isinstance(value, float):
+        raise ValidationError(message, field=field)
+    try:
+        number = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        raise ValidationError(message, field=field)
+    if not number.is_finite() or number != number.to_integral_value() or not (minimum <= number <= maximum):
+        raise ValidationError(message, field=field)
+def validate_date_range(
+    start_date: str | None,
+    end_date: str | None,
+    max_days: int | None = None,
+) -> None:
+    """Validate optional yyyy-MM-dd start/end dates, their order and span.
+
+    Order and span are checked only when both dates are provided. A span of
+    ``max_days`` days is allowed; ``end_date`` later than ``start_date`` plus
+    ``max_days`` days is rejected.
+    """
+    validate_iso_date(start_date, "start_date")
+    validate_iso_date(end_date, "end_date")
+    if start_date is None or end_date is None:
+        return
+    start = datetime.strptime(start_date, "%Y-%m-%d").date()
+    end = datetime.strptime(end_date, "%Y-%m-%d").date()
+    if start > end:
+        raise ValidationError("start_date must not be later than end_date", field="start_date")
+    if max_days is not None and (end - start).days > max_days:
+        raise ValidationError(
+            f"Date range between start_date and end_date must not exceed {max_days} days",
+            field="end_date",
+        )
 def _parse_iso_utc_time(value: str, field: str) -> datetime:
     if not isinstance(value, str) or "T" not in value or not value.endswith("Z"):
         raise ValidationError(f"{field} must be an ISO 8601 UTC timestamp ending in Z", field=field)
