@@ -5,16 +5,20 @@ Provides:
 - register_extended_fundamental_tools: stock fundamentals (capital flow, SEC
   filings, earnings/dividend calendar, forecast EPS, industry comparison) and
   fund fundamentals (rating, performance, allocation, holdings, brief, dividends,
-  splits, net value, files) for US / HK / JP. When the region is US it also
-  registers US-only insight tools: institution search, 13F holdings, holding
-  changes, insider transactions, insider holdings overview, economic calendar.
+  splits, net value, files) for US / HK / JP, and market insight data
+  (institution search, 13F holdings, holding changes, insider transactions,
+  insider holdings overview, economic calendar) (all regions).
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional
 
-from webull_openapi_mcp.errors import handle_sdk_exception
+from webull_openapi_mcp.errors import ValidationError, handle_sdk_exception
+from webull_openapi_mcp.guards import (
+    validate_date_range,
+    validate_non_blank,
+)
 from webull_openapi_mcp.formatters import (
     extract_response_data,
     format_analyst_rating,
@@ -49,6 +53,10 @@ if TYPE_CHECKING:
     from webull_openapi_mcp.audit import AuditLogger
     from webull_openapi_mcp.config import ServerConfig
     from webull_openapi_mcp.sdk_client import WebullSDKClient
+
+
+# Maximum span (days) between start_date and end_date for the economic calendar.
+_ECONOMIC_CALENDAR_MAX_DAYS = 365
 
 
 def register_fundamental_tools(
@@ -152,9 +160,9 @@ def register_extended_fundamental_tools(
     Covers capital flow, SEC filings, earnings/dividend calendars, forecast EPS,
     industry comparison, and the full fund data suite.
 
-    When the region is US, this also registers US-only insight tools:
-    institution search, 13F holdings, holding changes, insider transactions,
-    insider holdings overview, and the macroeconomic event calendar.
+    Also registers the market insight tools (all regions): institution
+    search, 13F holdings, holding changes, insider transactions, insider
+    holdings overview, and the macroeconomic event calendar.
     """
 
     # ------------------------------------------------------------------
@@ -591,199 +599,213 @@ def register_extended_fundamental_tools(
             return handle_sdk_exception(e, "get_fund_files", config.region_id)
 
     # ------------------------------------------------------------------
-    # US market insight fundamentals (institutions, 13F, insider,
-    # macroeconomic calendar) — US market only.
+    # Market insight fundamentals (institutions, 13F, insider,
+    # macroeconomic calendar) — all regions.
     # ------------------------------------------------------------------
-    if config.region_id == "us":
-        @mcp.tool(
-            description=(
-                "Search US institutional investors by name or SEC CIK number. "
-                "Returns: cik, name, notable_people."
-            ),
-            annotations={"readOnlyHint": True},
-        )
-        async def get_institution_identifier(
-            keyword: str,
-            pagination_key: Optional[str] = None,
-        ) -> str:
-            """Search US institutional investors.
+    @mcp.tool(
+        description=(
+            "Search institutional investors by institution name or notable person name, with cursor pagination support. "
+            "Returns: cik, name, notable_people."
+        ),
+        annotations={"readOnlyHint": True},
+    )
+    async def get_institution_identifier(
+        keyword: str,
+        pagination_key: Optional[str] = None,
+    ) -> str:
+        """Search institutional investors by institution name or notable person name.
 
-            Args:
-                keyword: Search keyword (institution name or CIK).
-                pagination_key: Pagination key from the previous page response;
-                    not returned on the last page.
-            """
-            audit.log_tool_call("get_institution_identifier", {"keyword": keyword})
-            try:
-                data = extract_response_data(
-                    sdk.data.fundamentals.get_institution_search(keyword, pagination_key)
-                )
-                return prepend_disclaimer(format_institution_search(data))
-            except Exception as e:
-                return handle_sdk_exception(e, "get_institution_identifier", config.region_id)
-
-        @mcp.tool(
-            description=(
-                "Get a US institution's 13F holdings. "
-                "Returns: 13F holdings list."
-            ),
-            annotations={"readOnlyHint": True},
-        )
-        async def get_institution_holdings(
-            cik: str,
-            pagination_key: Optional[str] = None,
-        ) -> str:
-            """Get a US institution's 13F holdings.
-
-            Args:
-                cik: Institution CIK number.
-                pagination_key: Pagination key from the previous page response;
-                    not returned on the last page.
-            """
-            audit.log_tool_call("get_institution_holdings", {"cik": cik})
-            try:
-                data = extract_response_data(
-                    sdk.data.fundamentals.get_institution_holdings(cik, pagination_key)
-                )
-                return prepend_disclaimer(format_institution_holdings(data))
-            except Exception as e:
-                return handle_sdk_exception(e, "get_institution_holdings", config.region_id)
-
-        @mcp.tool(
-            description=(
-                "Get US institutional holding changes filtered by position type. "
-                "Returns: holding change records."
-            ),
-            annotations={"readOnlyHint": True},
-        )
-        async def get_institution_holding_changes(
-            cik: str,
-            position: str,
-            pagination_key: Optional[str] = None,
-        ) -> str:
-            """Get US institutional holding changes.
-
-            Args:
-                cik: Fund CIK number.
-                position: Position type. Valid values: OPEN, CLOSE, CHANGE.
-                pagination_key: Pagination key from the previous page response;
-                    not returned on the last page.
-            """
-            audit.log_tool_call("get_institution_holding_changes", {"cik": cik, "position": position})
-            if position.upper() not in {"OPEN", "CLOSE", "CHANGE"}:
-                return "Validation error: position must be one of OPEN, CLOSE, CHANGE."
-            try:
-                data = extract_response_data(
-                    sdk.data.fundamentals.get_institution_holding_changes(
-                        cik, position.upper(), pagination_key=pagination_key,
-                    )
-                )
-                return prepend_disclaimer(format_institution_holding_changes(data))
-            except Exception as e:
-                return handle_sdk_exception(e, "get_institution_holding_changes", config.region_id)
-
-        @mcp.tool(
-            description=(
-                "Get insider transaction records for a US stock with optional "
-                "BUY or SELL filtering. "
-                "Returns: insider transactions with side, shares, price, insider_name, "
-                "transaction_date, shares_after."
-            ),
-            annotations={"readOnlyHint": True},
-        )
-        async def get_insider_transactions(
-            symbol: str,
-            side: Optional[str] = None,
-            pagination_key: Optional[str] = None,
-        ) -> str:
-            """Get insider transaction records for a US stock.
-
-            Args:
-                symbol: Stock symbol (e.g. NVDA).
-                side: Transaction side filter: BUY or SELL. Default returns all.
-                pagination_key: Pagination key from the previous page response;
-                    not returned on the last page.
-            """
-            audit.log_tool_call("get_insider_transactions", {"symbol": symbol})
-            side = side.upper() if side else None
-            try:
-                data = extract_response_data(
-                    sdk.data.fundamentals.get_insider_transactions(
-                        symbol,
-                        category="US_STOCK",
-                        side=side,
-                        pagination_key=pagination_key,
-                    )
-                )
-                return prepend_disclaimer(format_insider_transactions(data))
-            except Exception as e:
-                return handle_sdk_exception(e, "get_insider_transactions", config.region_id)
-
-        @mcp.tool(
-            description=(
-                "Get the insider ownership statistics overview for a US stock. "
-                "Returns: insiders_count, total_shares_held, ownership_pct and changes."
-            ),
-            annotations={"readOnlyHint": True},
-        )
-        async def get_insider_holdings(
-            symbol: str,
-            compare_months: int = 1,
-        ) -> str:
-            """Get the insider ownership statistics overview for a US stock.
-
-            Args:
-                symbol: Stock symbol (e.g. NVDA).
-                compare_months: Comparison period in months: 1 (default) or 3.
-            """
-            audit.log_tool_call("get_insider_holdings", {"symbol": symbol})
-            if compare_months not in {1, 3}:
-                return "Validation error: compare_months must be 1 or 3."
-            try:
-                data = extract_response_data(
-                    sdk.data.fundamentals.get_insider_holdings(
-                        symbol, category="US_STOCK", compare_months=compare_months,
-                    )
-                )
-                return prepend_disclaimer(format_insider_holdings_overview(data))
-            except Exception as e:
-                return handle_sdk_exception(e, "get_insider_holdings", config.region_id)
-
-        @mcp.tool(
-            description=(
-                "Get the macroeconomic event calendar for a date range "
-                "(cursor-paginated, up to 30 events per page). "
-                "Returns: economic events with event_name, publish_date, period, "
-                "unit, frequency, prior_value, is_fed_related."
-            ),
-            annotations={"readOnlyHint": True},
-        )
-        async def get_macroeconomic_calendar(
-            start_date: Optional[str] = None,
-            end_date: Optional[str] = None,
-            pagination_key: Optional[str] = None,
-        ) -> str:
-            """Get the macroeconomic event calendar.
-
-            Args:
-                start_date: Start date in yyyy-MM-dd format. Defaults to today.
-                end_date: End date in yyyy-MM-dd format. Defaults to start date + 7 days.
-                pagination_key: Pagination key from the previous page response;
-                    not returned on the last page.
-            """
-            audit.log_tool_call(
-                "get_economic_calendar",
-                {"start_date": start_date, "end_date": end_date} if start_date or end_date else {},
+        Args:
+            keyword: Search keyword. Supports institution name or notable person name.
+            pagination_key: Pagination key from the previous page response;
+                not returned on the last page.
+        """
+        audit.log_tool_call("get_institution_identifier", {"keyword": keyword})
+        try:
+            data = extract_response_data(
+                sdk.data.fundamentals.get_institution_search(keyword, pagination_key)
             )
-            try:
-                data = extract_response_data(
-                    sdk.data.fundamentals.get_economic_calendars(
-                        region="US",
-                        start_date=start_date,
-                        end_date=end_date,
-                        pagination_key=pagination_key,
-                    )
+            return prepend_disclaimer(format_institution_search(data))
+        except Exception as e:
+            return handle_sdk_exception(e, "get_institution_identifier", config.region_id)
+
+    @mcp.tool(
+        description=(
+            "Get a US institution's 13F holdings. "
+            "Returns: 13F holdings list."
+        ),
+        annotations={"readOnlyHint": True},
+    )
+    async def get_institution_holdings(
+        cik: str,
+        pagination_key: Optional[str] = None,
+    ) -> str:
+        """Get a US institution's 13F holdings.
+
+        Args:
+            cik: Institution CIK number.
+            pagination_key: Pagination key from the previous page response;
+                not returned on the last page.
+        """
+        audit.log_tool_call("get_institution_holdings", {"cik": cik})
+        try:
+            validate_non_blank(cik, "cik")
+        except ValidationError as e:
+            return f"Validation error: {e.message}"
+        try:
+            data = extract_response_data(
+                sdk.data.fundamentals.get_institution_holdings(cik, pagination_key)
+            )
+            return prepend_disclaimer(format_institution_holdings(data))
+        except Exception as e:
+            return handle_sdk_exception(e, "get_institution_holdings", config.region_id)
+
+    @mcp.tool(
+        description=(
+            "Get US institutional holding changes filtered by position type. "
+            "Returns: holding change records."
+        ),
+        annotations={"readOnlyHint": True},
+    )
+    async def get_institution_holding_changes(
+        cik: str,
+        position: str,
+        pagination_key: Optional[str] = None,
+    ) -> str:
+        """Get US institutional holding changes.
+
+        Args:
+            cik: Fund CIK number.
+            position: Position type. Valid values: OPEN, CLOSE, CHANGE.
+            pagination_key: Pagination key from the previous page response;
+                not returned on the last page.
+        """
+        audit.log_tool_call("get_institution_holding_changes", {"cik": cik, "position": position})
+        try:
+            validate_non_blank(cik, "cik")
+        except ValidationError as e:
+            return f"Validation error: {e.message}"
+        if position.upper() not in {"OPEN", "CLOSE", "CHANGE"}:
+            return "Validation error: position must be one of OPEN, CLOSE, CHANGE."
+        try:
+            data = extract_response_data(
+                sdk.data.fundamentals.get_institution_holding_changes(
+                    cik, position.upper(), pagination_key=pagination_key,
                 )
-                return prepend_disclaimer(format_economic_calendar(data))
-            except Exception as e:
-                return handle_sdk_exception(e, "get_macroeconomic_calendar", config.region_id)
+            )
+            return prepend_disclaimer(format_institution_holding_changes(data))
+        except Exception as e:
+            return handle_sdk_exception(e, "get_institution_holding_changes", config.region_id)
+
+    @mcp.tool(
+        description=(
+            "Get insider transaction records for a US stock with optional "
+            "BUY or SELL filtering. "
+            "Returns: insider transactions with side, shares, price, insider_name, "
+            "transaction_date, shares_after."
+        ),
+        annotations={"readOnlyHint": True},
+    )
+    async def get_insider_transactions(
+        symbol: str,
+        side: Optional[str] = None,
+        pagination_key: Optional[str] = None,
+    ) -> str:
+        """Get insider transaction records for a US stock.
+
+        Args:
+            symbol: Stock symbol (e.g. NVDA).
+            side: Transaction side filter: BUY or SELL. Default returns all.
+            pagination_key: Pagination key from the previous page response;
+                not returned on the last page.
+        """
+        audit.log_tool_call("get_insider_transactions", {"symbol": symbol})
+        side = side.upper() if side else None
+        try:
+            data = extract_response_data(
+                sdk.data.fundamentals.get_insider_transactions(
+                    symbol,
+                    category="US_STOCK",
+                    side=side,
+                    pagination_key=pagination_key,
+                )
+            )
+            return prepend_disclaimer(format_insider_transactions(data))
+        except Exception as e:
+            return handle_sdk_exception(e, "get_insider_transactions", config.region_id)
+
+    @mcp.tool(
+        description=(
+            "Get the insider ownership statistics overview for a US stock. "
+            "Returns: insiders_count, total_shares_held, ownership_pct and changes."
+        ),
+        annotations={"readOnlyHint": True},
+    )
+    async def get_insider_holdings(
+        symbol: str,
+        compare_months: int = 1,
+    ) -> str:
+        """Get the insider ownership statistics overview for a US stock.
+
+        Args:
+            symbol: Stock symbol (e.g. NVDA).
+            compare_months: Comparison period in months: 1 (default) or 3.
+        """
+        audit.log_tool_call("get_insider_holdings", {"symbol": symbol})
+        if compare_months not in {1, 3}:
+            return "Validation error: compare_months must be 1 or 3."
+        try:
+            data = extract_response_data(
+                sdk.data.fundamentals.get_insider_holdings(
+                    symbol, category="US_STOCK", compare_months=compare_months,
+                )
+            )
+            return prepend_disclaimer(format_insider_holdings_overview(data))
+        except Exception as e:
+            return handle_sdk_exception(e, "get_insider_holdings", config.region_id)
+
+    @mcp.tool(
+        description=(
+            "Get the macroeconomic event calendar for a date range "
+            "(cursor-paginated, up to 30 events per page). "
+            "Returns: economic events with event_name, publish_date, period, "
+            "unit, frequency, prior_value, is_fed_related."
+        ),
+        annotations={"readOnlyHint": True},
+    )
+    async def get_macroeconomic_calendar(
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+        pagination_key: Optional[str] = None,
+    ) -> str:
+        """Get the macroeconomic event calendar.
+
+        Args:
+            start_date: Start date in yyyy-MM-dd format. Historical data is available
+                for up to 365 calendar days prior to the request date. Defaults to today.
+            end_date: End date in yyyy-MM-dd format. Must be on or after start_date,
+                with a maximum date range of 365 calendar days from start_date.
+                Defaults to start date + 7 days.
+            pagination_key: Pagination key from the previous page response;
+                not returned on the last page.
+        """
+        audit.log_tool_call(
+            "get_economic_calendar",
+            {"start_date": start_date, "end_date": end_date} if start_date or end_date else {},
+        )
+        try:
+            validate_date_range(start_date or None, end_date or None, max_days=_ECONOMIC_CALENDAR_MAX_DAYS)
+        except ValidationError as e:
+            return f"Validation error: {e.message}"
+        try:
+            data = extract_response_data(
+                sdk.data.fundamentals.get_economic_calendars(
+                    region="US",
+                    start_date=start_date,
+                    end_date=end_date,
+                    pagination_key=pagination_key,
+                )
+            )
+            return prepend_disclaimer(format_economic_calendar(data))
+        except Exception as e:
+            return handle_sdk_exception(e, "get_macroeconomic_calendar", config.region_id)

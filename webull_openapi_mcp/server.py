@@ -104,9 +104,8 @@ def _register_tools(
         # Fundamental data (company profile, analyst ratings) — all regions
         register_fundamental_tools(mcp, sdk, audit, config)
         # Stock & fund fundamentals + financial statements — US / HK / JP only
-        # register_extended_fundamental_tools also registers US-only insight
-        # fundamentals (institutions, 13F, insider, economic calendar) when the
-        # region is US.
+        # register_extended_fundamental_tools also registers the insight
+        # fundamentals (institutions, 13F, insider, economic calendar).
         if region_config.supports_fundamentals:
             register_extended_fundamental_tools(mcp, sdk, audit, config)
             register_financial_tools(mcp, sdk, audit, config)
@@ -115,18 +114,17 @@ def _register_tools(
     if _is_toolset_enabled(config, "market-data"):
         register_stock_market_data_tools(mcp, sdk, audit, config)
 
-        # News insight tools (news search, detail, stock news) — US market only
-        if region_config.region_id == "us":
-            from webull_openapi_mcp.tools import register_news_tools
-            register_news_tools(mcp, sdk, audit, config)
+        # News insight tools (news search, detail, stock news) — all regions
+        from webull_openapi_mcp.tools import register_news_tools
+        register_news_tools(mcp, sdk, audit, config)
 
         # Screener tools (gainers/losers, most active)
         from webull_openapi_mcp.tools import register_screener_tools
         register_screener_tools(mcp, sdk, audit, config)
 
         # Extended screener (market sectors, high dividend, 52-week high/low) — US / HK / JP only.
-        # Also registers US-only insight screeners (sentiment index, unusual
-        # activities) when the region is US.
+        # Also registers the insight screeners (sentiment index, unusual
+        # activities).
         if region_config.supports_fundamentals:
             from webull_openapi_mcp.tools import register_extended_screener_tools
             register_extended_screener_tools(mcp, sdk, audit, config)

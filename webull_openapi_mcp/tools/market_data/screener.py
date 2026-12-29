@@ -3,16 +3,18 @@
 Provides:
 - register_screener_tools: gainers/losers, most active (all regions).
 - register_extended_screener_tools: market sectors, market sector detail,
-  high dividend, 52-week high/low for US / HK / JP. When the region is US it
-  also registers US-only insight tools: fear & greed sentiment index and
-  unusual activity alerts.
+  high dividend, 52-week high/low for US / HK / JP, and market insight data
+  (fear & greed sentiment index, unusual activity alerts) (all regions).
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional
 
-from webull_openapi_mcp.errors import handle_sdk_exception
+from webull_openapi_mcp.errors import ValidationError, handle_sdk_exception
+from webull_openapi_mcp.guards import (
+    validate_int_range,
+)
 from webull_openapi_mcp.formatters import (
     extract_response_data,
     format_fifty_two_week,
@@ -129,8 +131,8 @@ def register_extended_screener_tools(
     Covers market sectors, market sector detail, high dividend, and 52-week
     high/low rankings.
 
-    When the region is US, this also registers US-only insight tools: the fear
-    & greed sentiment index and unusual activity alerts.
+    Also registers the market insight tools (all regions): the fear & greed
+    sentiment index and unusual activity alerts.
     """
 
     @mcp.tool(
@@ -295,64 +297,67 @@ def register_extended_screener_tools(
             return handle_sdk_exception(e, "get_52_week_high_low", config.region_id)
 
     # ------------------------------------------------------------------
-    # US market insight screeners (fear & greed sentiment index,
-    # unusual activity alerts) — US market only.
+    # Market insight screeners (fear & greed sentiment index,
+    # unusual activity alerts) — all regions.
     # ------------------------------------------------------------------
-    if config.region_id == "us":
-        @mcp.tool(
-            description=(
-                "Get the US market fear and greed sentiment index and historical "
-                "comparison points (previous day, one week ago, one month ago). "
-                "Returns: current, previous_day, one_week_ago, one_month_ago, time_zone."
-            ),
-            annotations={"readOnlyHint": True},
-        )
-        async def get_market_sentiment() -> str:
-            """Get the US market fear and greed sentiment index."""
-            audit.log_tool_call("get_market_sentiment", {})
-            try:
-                data = extract_response_data(
-                    sdk.data.screener.get_fear_and_greed_index(category="US_STOCK")
-                )
-                return prepend_disclaimer(format_market_sentiment(data))
-            except Exception as e:
-                return handle_sdk_exception(e, "get_market_sentiment", config.region_id)
+    @mcp.tool(
+        description=(
+            "Get the US market fear and greed sentiment index and historical "
+            "comparison points (previous day, one week ago, one month ago). "
+            "Returns: current, previous_day, one_week_ago, one_month_ago, time_zone."
+        ),
+        annotations={"readOnlyHint": True},
+    )
+    async def get_market_sentiment() -> str:
+        """Get the US market fear and greed sentiment index."""
+        audit.log_tool_call("get_market_sentiment", {})
+        try:
+            data = extract_response_data(
+                sdk.data.screener.get_fear_and_greed_index(category="US_STOCK")
+            )
+            return prepend_disclaimer(format_market_sentiment(data))
+        except Exception as e:
+            return handle_sdk_exception(e, "get_market_sentiment", config.region_id)
 
-        @mcp.tool(
-            description=(
-                "Get recent unusual activity alerts for a US stock, including volume "
-                "surge and price spike events (up to 30 most recent events within the "
-                "last 90 calendar days). "
-                "Returns: alert events with symbol, time, alert contents."
-            ),
-            annotations={"readOnlyHint": True},
-        )
-        async def get_stock_unusual_activities(
-            symbol: Optional[str] = None,
-            count: int = 10,
-            alert_types: Optional[str] = None,
-            extended_hours_required: bool = False,
-        ) -> str:
-            """Get recent unusual activity alerts for a US stock.
+    @mcp.tool(
+        description=(
+            "Get recent unusual activity alerts for a US stock, including volume "
+            "surge and price spike events (up to 30 most recent events within the "
+            "last 90 calendar days). "
+            "Returns: alert events with symbol, time, alert contents."
+        ),
+        annotations={"readOnlyHint": True},
+    )
+    async def get_stock_unusual_activities(
+        symbol: Optional[str] = None,
+        count: int = 10,
+        alert_types: Optional[str] = None,
+        extended_hours_required: bool = False,
+    ) -> str:
+        """Get recent unusual activity alerts for a US stock.
 
-            Args:
-                symbol: Stock symbol (e.g. NVDA). All symbols if omitted.
-                count: Number of most recent events (default 10, max 30).
-                alert_types: Comma-separated alert type filter. Default returns all.
-                extended_hours_required: Whether to include pre-market and
-                    after-hours alerts.
-            """
-            audit.log_tool_call("get_stock_unusual_activities", {"symbol": symbol} if symbol else {})
-            try:
-                data = extract_response_data(
-                    sdk.data.screener.get_stock_unusual_activities(
-                        symbol=symbol or None,
-                        category="US_STOCK",
-                        count=count,
-                        alert_types=alert_types or None,
-                        extended_hours_required=extended_hours_required or None,
-                    )
+        Args:
+            symbol: Stock symbol (e.g. NVDA). All symbols if omitted.
+            count: Number of most recent events (default 10, max 30).
+            alert_types: Comma-separated alert type filter. Default returns all.
+            extended_hours_required: Whether to include pre-market and
+                after-hours alerts.
+        """
+        audit.log_tool_call("get_stock_unusual_activities", {"symbol": symbol} if symbol else {})
+        try:
+            validate_int_range(count, "count", 1, 30)
+        except ValidationError as e:
+            return f"Validation error: {e.message}"
+        try:
+            data = extract_response_data(
+                sdk.data.screener.get_stock_unusual_activities(
+                    symbol=symbol or None,
+                    category="US_STOCK",
+                    count=count,
+                    alert_types=alert_types or None,
+                    extended_hours_required=extended_hours_required or None,
                 )
-                return prepend_disclaimer(format_stock_unusual_activities(data))
-            except Exception as e:
-                return handle_sdk_exception(e, "get_stock_unusual_activities", config.region_id)
+            )
+            return prepend_disclaimer(format_stock_unusual_activities(data))
+        except Exception as e:
+            return handle_sdk_exception(e, "get_stock_unusual_activities", config.region_id)
